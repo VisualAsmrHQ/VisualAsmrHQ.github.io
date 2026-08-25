@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisualAsmrHQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:     #7B2FBE;
+      --purple-mid: #9D4EDD;
+      --purple-glow:#C77DFF;
+      --gold:       #FFB703;
+      --gold-soft:  #FFD60A;
+      --teal:       #06D6A0;
+      --bg:         #07050F;
+      --bg-card:    rgba(123, 47, 190, 0.08);
+      --text:       #EDE9F6;
+      --text-muted: #9B8FB0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 48px 20px 64px;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background orbs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(123,47,190,0.25) 0%, transparent 70%);
+      top: -100px; left: -150px;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,183,3,0.12) 0%, transparent 70%);
+      bottom: -80px; right: -100px;
+      animation: drift 15s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(40px, 30px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Avatar */
+    .avatar-ring {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--purple-glow), var(--gold), var(--teal));
+      margin-bottom: 20px;
+      animation: spin-ring 8s linear infinite;
+    }
+    @keyframes spin-ring {
+      from { filter: hue-rotate(0deg); }
+      to   { filter: hue-rotate(360deg); }
+    }
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    /* Name + tagline */
+    .name {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, var(--purple-glow), var(--gold-soft), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .tagline {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    /* Divider */
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple-mid), transparent);
+      margin-bottom: 40px;
+    }
+
+    /* Platform links */
+    .links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 18px 24px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid rgba(199, 125, 255, 0.15);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .link-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: inherit;
+    }
+    .link-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(199, 125, 255, 0.4);
+      box-shadow: 0 8px 32px rgba(123, 47, 190, 0.25);
+    }
+    .link-btn:hover::before { opacity: 1; }
+
+    /* Per-platform accent colors */
+    .btn-tiktok { --accent: #69C9D0; }
+    .btn-tiktok:hover { background: rgba(105, 201, 208, 0.08); border-color: rgba(105,201,208,0.4); box-shadow: 0 8px 32px rgba(105,201,208,0.15); }
+
+    .btn-instagram { --accent: #E1306C; }
+    .btn-instagram:hover { background: rgba(225, 48, 108, 0.08); border-color: rgba(225,48,108,0.4); box-shadow: 0 8px 32px rgba(225,48,108,0.15); }
+
+    .btn-youtube { --accent: #FF0000; }
+    .btn-youtube:hover { background: rgba(255, 0, 0, 0.08); border-color: rgba(255,0,0,0.4); box-shadow: 0 8px 32px rgba(255,0,0,0.15); }
+
+    .btn-facebook { --accent: #1877F2; }
+    .btn-facebook:hover { background: rgba(24, 119, 242, 0.08); border-color: rgba(24,119,242,0.4); box-shadow: 0 8px 32px rgba(24,119,242,0.15); }
+
+    .icon-wrap {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      flex-shrink: 0;
+    }
+    .icon-wrap svg { width: 22px; height: 22px; }
+
+    .btn-label {
+      flex: 1;
+    }
+    .btn-platform {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .btn-handle {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .arrow {
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .link-btn:hover .arrow {
+      transform: translateX(4px);
+      color: var(--text);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 48px;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: float-up linear infinite;
+      opacity: 0;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+
+    <!-- Avatar -->
+    <div class="avatar-ring">
+      <div class="avatar-inner">💜</div>
+    </div>
+
+    <!-- Name -->
+    <h1 class="name">VisualAsmrHQ</h1>
+    <p class="tagline">Visual ASMR · Dreamlike Worlds</p>
+    <div class="divider"></div>
+
+    <!-- Links -->
+    <div class="links">
+
+      <!-- TikTok -->
+      <a class="link-btn btn-tiktok" href="https://www.tiktok.com/@visualasmrhq" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24" fill="#69C9D0" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.79 1.54V6.77a4.85 4.85 0 01-1.02-.08z"/>
+          </svg>
+        </div>
+        <div class="btn-label">
+          <span class="btn-platform">TikTok</span>
+          <span class="btn-handle">@VisualAsmrHQ</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <!-- Instagram -->
+      <a class="link-btn btn-instagram" href="https://www.instagram.com/visualasmrhq" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24" fill="#E1306C" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+          </svg>
+        </div>
+        <div class="btn-label">
+          <span class="btn-platform">Instagram</span>
+          <span class="btn-handle">@VisualAsmrHQ</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <!-- YouTube -->
+      <a class="link-btn btn-youtube" href="https://www.youtube.com/@visualasmrhq" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24" fill="#FF0000" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </div>
+        <div class="btn-label">
+          <span class="btn-platform">YouTube</span>
+          <span class="btn-handle">@VisualAsmrHQ</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+      <!-- Facebook -->
+      <a class="link-btn btn-facebook" href="https://www.facebook.com/visualasmrhq" target="_blank" rel="noopener">
+        <div class="icon-wrap">
+          <svg viewBox="0 0 24 24" fill="#1877F2" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </div>
+        <div class="btn-label">
+          <span class="btn-platform">Facebook</span>
+          <span class="btn-handle">@VisualAsmrHQ</span>
+        </div>
+        <span class="arrow">→</span>
+      </a>
+
+    </div>
+
+    <p class="footer">Visual ASMR · @VisualAsmrHQ</p>
+  </div>
+
+  <script>
+    // Generate floating particles
+    const container = document.getElementById('particles');
+    const colors = ['#C77DFF', '#FFB703', '#06D6A0', '#9D4EDD', '#FFD60A'];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 4 + 2;
+      p.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        left: ${Math.random() * 100}%;
+        animation-duration: ${Math.random() * 12 + 10}s;
+        animation-delay: ${Math.random() * 10}s;
+        filter: blur(${Math.random() * 1}px);
+      `;
+      container.appendChild(p);
+    }
+  </script>
+
+</body>
+</html>
